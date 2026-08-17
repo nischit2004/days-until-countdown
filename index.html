@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Days Until</title>
+<style>
+  :root {
+    --ink: #16302B;
+    --ink-dark: #0e211d;
+    --paper: #F3EBDD;
+    --paper-shadow: #d9cdb4;
+    --red: #C0392B;
+    --grey: #6b6255;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--ink);
+    background-image: radial-gradient(circle at 20% 20%, #1c3c35 0%, var(--ink) 55%);
+    font-family: 'Courier New', Courier, monospace;
+    padding: 40px 20px;
+  }
+
+  .page {
+    width: 340px;
+    background: var(--paper);
+    position: relative;
+    box-shadow: 0 25px 50px rgba(0,0,0,0.45);
+    padding-bottom: 32px;
+  }
+
+  .holes {
+    display: flex;
+    justify-content: space-around;
+    padding: 14px 30px 0;
+  }
+
+  .holes span {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--ink);
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
+  }
+
+  .tear {
+    height: 10px;
+    margin-top: 10px;
+    background-image: repeating-linear-gradient(
+      90deg,
+      var(--paper-shadow) 0 6px,
+      transparent 6px 12px
+    );
+  }
+
+  .month {
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 4px;
+    color: var(--red);
+    font-size: 13px;
+    margin-top: 26px;
+    font-weight: bold;
+  }
+
+  .count {
+    text-align: center;
+    font-size: 108px;
+    line-height: 1;
+    color: var(--ink);
+    font-weight: bold;
+    margin: 6px 0 0;
+    font-family: Georgia, 'Times New Roman', serif;
+  }
+
+  .label {
+    text-align: center;
+    font-size: 13px;
+    color: var(--grey);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .event {
+    text-align: center;
+    margin: 18px 24px 0;
+    font-size: 16px;
+    color: var(--ink);
+    border-top: 1px dashed var(--paper-shadow);
+    padding-top: 16px;
+  }
+
+  .form {
+    margin: 22px 24px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .form input {
+    font-family: inherit;
+    font-size: 14px;
+    padding: 9px 10px;
+    border: 1px solid var(--paper-shadow);
+    background: #fffdf8;
+    color: var(--ink);
+  }
+
+  .form input:focus {
+    outline: 2px solid var(--red);
+    outline-offset: 1px;
+  }
+
+  .form button {
+    font-family: inherit;
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 10px;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    cursor: pointer;
+  }
+
+  .form button:hover { background: var(--ink-dark); }
+
+  .credit {
+    text-align: center;
+    font-size: 11px;
+    color: rgba(255,255,255,0.35);
+    margin-top: 18px;
+    letter-spacing: 1px;
+  }
+</style>
+</head>
+<body>
+
+  <div>
+    <div class="page">
+      <div class="holes"><span></span><span></span><span></span></div>
+      <div class="tear"></div>
+
+      <div class="month" id="month">SET AN EVENT</div>
+      <div class="count" id="count">--</div>
+      <div class="label" id="unitLabel">days</div>
+      <div class="event" id="eventName">Pick a date below to start counting</div>
+
+      <div class="form">
+        <input type="text" id="titleInput" placeholder="What are you counting down to?" maxlength="40">
+        <input type="date" id="dateInput">
+        <button id="setBtn">Set countdown</button>
+      </div>
+    </div>
+    <div class="credit">days-until</div>
+  </div>
+
+<script>
+  const countEl = document.getElementById('count');
+  const unitEl = document.getElementById('unitLabel');
+  const eventEl = document.getElementById('eventName');
+  const monthEl = document.getElementById('month');
+  const titleInput = document.getElementById('titleInput');
+  const dateInput = document.getElementById('dateInput');
+
+  function render(title, dateStr) {
+    const target = new Date(dateStr + 'T00:00:00');
+    const today = new Date();
+    today.setHours(0,0,0,0);
+
+    const msPerDay = 1000 * 60 * 60 * 24;
+    const diff = Math.round((target - today) / msPerDay);
+
+    monthEl.textContent = target.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    eventEl.textContent = title || 'Untitled event';
+
+    if (diff > 0) {
+      countEl.textContent = diff;
+      unitEl.textContent = diff === 1 ? 'day to go' : 'days to go';
+    } else if (diff === 0) {
+      countEl.textContent = '🎉';
+      unitEl.textContent = "it's today";
+    } else {
+      countEl.textContent = Math.abs(diff);
+      unitEl.textContent = Math.abs(diff) === 1 ? 'day ago' : 'days ago';
+    }
+  }
+
+  document.getElementById('setBtn').addEventListener('click', () => {
+    if (!dateInput.value) return;
+    render(titleInput.value.trim(), dateInput.value);
+  });
+
+  // default preview so the page isn't empty on load
+  const preview = new Date();
+  preview.setDate(preview.getDate() + 30);
+  const previewStr = preview.toISOString().slice(0,10);
+  dateInput.value = previewStr;
+  titleInput.value = 'Something worth waiting for';
+  render(titleInput.value, previewStr);
+</script>
+
+</body>
+</html>
